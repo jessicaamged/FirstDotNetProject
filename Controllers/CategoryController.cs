@@ -1,0 +1,44 @@
+using Microsoft.AspNetCore.Mvc;
+using FirstDotNetProject.Interfaces;
+using FirstDotNetProject.Models;
+
+namespace FirstDotNetProject.Controllers;
+
+public class CategoryController : Controller
+{
+    private readonly ICategoryRepository _categoryRepository;
+
+    public CategoryController(ICategoryRepository categoryRepository)
+    {
+        _categoryRepository = categoryRepository;
+    }
+
+    public IActionResult Index()
+    {
+        var categories = _categoryRepository.GetAll();
+        return View(categories);
+    }
+
+    public IActionResult Details(int id)
+    {
+        var category = _categoryRepository.GetById(id);
+        if (category == null) return NotFound();
+        return View(category);
+    }
+
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public IActionResult Create(Category category)
+    {
+        if (ModelState.IsValid)
+        {
+            _categoryRepository.Add(category);
+            return RedirectToAction(nameof(Index));
+        }
+        return View(category);
+    }
+}
